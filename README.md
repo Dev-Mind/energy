@@ -23,9 +23,7 @@ Defined in `src/main/resources/application.properties` through `energy.*` proper
 | `energy.oauth-path` | `HOME_AUTOMATION_ENEDIS_OAUTH_PATH` | `/oauth2/v3/token` |
 | `energy.authorize-url` | `HOME_AUTOMATION_ENEDIS_AUTHORIZE_URL` | `https://mon-compte-particulier.enedis.fr/dataconnect/v2/oauth2/authorize` |
 | `energy.subscribed-services-path` | `HOME_AUTOMATION_ENEDIS_SUBSCRIBED_SERVICES_PATH` | `/subscribed_services/v1` |
-| `energy.metering-path` | `HOME_AUTOMATION_ENEDIS_METERING_PATH` | `/mesure_synchrone_auto/v1` |
-| `energy.consumption-load-curve-path` | `HOME_AUTOMATION_ENEDIS_CONSUMPTION_LOAD_CURVE_PATH` | `/metering_data_clc/v5/consumption_load_curve` |
-| `energy.production-load-curve-path` | `HOME_AUTOMATION_ENEDIS_PRODUCTION_LOAD_CURVE_PATH` | `/metering_data_plc/v5/production_load_curve` |
+| `energy.metering-path` | `HOME_AUTOMATION_ENEDIS_METERING_PATH` | `/mesure_synchrone_auto/v2` |
 | `energy.application-name` | `HOME_AUTOMATION_ENEDIS_APPLICATION_NAME` | `DEV-MIND ENERGY` |
 | `server.port` | — | `8085` |
 | `spring.datasource.url` | `ENERGY_DB_URL` | `jdbc:h2:file:./data/energy-users;AUTO_SERVER=TRUE` |
@@ -56,6 +54,19 @@ Base path: `https://localhost:8085`
 
 `start` and `end` are `LocalDate` values (ISO-8601, e.g. `2026-07-01`).
 `startDate` and `endDate` use the UI format `YYYY-DD-MM` (e.g. `2026-24-07`), and `dataType` must be `consumption` or `production`.
+
+Metering data come from the Enedis API "Mesures" v2 (`/mesure_synchrone_auto/v2`), called with `pointId`, `dateDebut` (included) and `dateFin` (excluded):
+
+| `dataType` | Enedis sub resource |
+| --- | --- |
+| `consumption`, `consumption_load_curve` | `courbe_de_charge_consommation` |
+| `production`, `production_load_curve` | `courbe_de_charge_production` |
+| `daily_consumption` | `consommation_quotidienne` |
+| `daily_production` | `production_quotidienne` |
+| `index_consumption` | `index_consumption` |
+| `index_production` | `index_production` |
+
+Enedis allows at most 5 calls per second per API and 1000 calls per hour.
 
 The callback no longer accepts `usage_point_id` or `code`. Enedis now returns `autorisation_id`; the application retrieves the PRM server-side through `/subscribed_services/v1`.
 
