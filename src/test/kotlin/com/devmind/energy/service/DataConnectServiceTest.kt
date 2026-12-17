@@ -39,45 +39,59 @@ class DataConnectServiceTest {
                 oauthPath = "/oauth2/v3/token",
                 authorizeUrl = "https://example.com/authorize",
                 subscribedServicesPath = "/subscribed_services/v1",
-                meteringPath = "/mesure_synchrone_auto/v1",
-                consumptionLoadCurvePath = "/metering_data_clc/v5/consumption_load_curve",
-                productionLoadCurvePath = "/metering_data_plc/v5/production_load_curve",
+                meteringPath = "/mesure_synchrone_auto/v2",
                 applicationName = "ENERGY"
             )
         )
     }
 
     @Test
-    fun `should call the consumption load curve v5 endpoint`() {
-        expectLoadCurveRequest(
-            "https://gw.ext.prod-sandbox.api.enedis.fr/metering_data_clc/v5/consumption_load_curve" +
-                "?start=2019-05-06&end=2019-05-12&usage_point_id=16401220101758"
-        )
-
-        service.getConsumptionLoadCurve(
-            LocalDate.of(2019, 5, 6),
-            LocalDate.of(2019, 5, 12),
-            "16401220101758"
-        )
-
+    fun `should call the consumption load curve of the Mesures v2 API`() {
+        expectMeteringRequest("courbe_de_charge_consommation")
+        service.getConsumptionLoadCurve(START, END, PRM)
         server.verify()
     }
 
     @Test
-    fun `should call the production load curve v5 endpoint`() {
-        expectLoadCurveRequest(
-            "https://gw.ext.prod-sandbox.api.enedis.fr/metering_data_plc/v5/production_load_curve" +
-                "?start=2019-05-06&end=2019-05-12&usage_point_id=16401220101758"
-        )
-
-        service.getProductionLoadCurve(
-            LocalDate.of(2019, 5, 6),
-            LocalDate.of(2019, 5, 12),
-            "16401220101758"
-        )
-
+    fun `should call the production load curve of the Mesures v2 API`() {
+        expectMeteringRequest("courbe_de_charge_production")
+        service.getProductionLoadCurve(START, END, PRM)
         server.verify()
     }
+
+    @Test
+    fun `should call the daily consumption of the Mesures v2 API`() {
+        expectMeteringRequest("consommation_quotidienne")
+        service.getDailyConsumption(START, END, PRM)
+        server.verify()
+    }
+
+    @Test
+    fun `should call the daily production of the Mesures v2 API`() {
+        expectMeteringRequest("production_quotidienne")
+        service.getDailyProduction(START, END, PRM)
+        server.verify()
+    }
+
+    @Test
+    fun `should call the consumption index of the Mesures v2 API`() {
+        expectMeteringRequest("index_consumption")
+        service.getIndexConsumption(START, END, PRM)
+        server.verify()
+    }
+
+    @Test
+    fun `should call the production index of the Mesures v2 API`() {
+        expectMeteringRequest("index_production")
+        service.getIndexProduction(START, END, PRM)
+        server.verify()
+    }
+
+    private fun expectMeteringRequest(resource: String) =
+        expectLoadCurveRequest(
+            "https://gw.ext.prod-sandbox.api.enedis.fr/mesure_synchrone_auto/v2/$resource" +
+                "?pointId=$PRM&dateDebut=2019-05-06&dateFin=2019-05-12"
+        )
 
     private fun expectLoadCurveRequest(url: String) {
         server.expect(requestTo(url))
@@ -85,5 +99,11 @@ class DataConnectServiceTest {
             .andExpect(header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE))
             .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer access-token"))
             .andRespond(withSuccess("""{"meter_reading":{}}""", MediaType.APPLICATION_JSON))
+    }
+
+    private companion object {
+        const val PRM = "16401220101758"
+        val START: LocalDate = LocalDate.of(2019, 5, 6)
+        val END: LocalDate = LocalDate.of(2019, 5, 12)
     }
 }

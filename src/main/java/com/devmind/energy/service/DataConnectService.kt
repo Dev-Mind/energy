@@ -34,7 +34,7 @@ class DataConnectService(
         usagePointId: String
     ): MeterReadingResponse? {
         return getMeterReading(
-            "${properties.meteringPath}/metering_data/daily_consumption",
+            meteringResource("consommation_quotidienne"),
             start,
             end,
             usagePointId
@@ -47,7 +47,7 @@ class DataConnectService(
         usagePointId: String
     ): MeterReadingResponse? {
         return getMeterReading(
-            "${properties.meteringPath}/metering_data/daily_production",
+            meteringResource("production_quotidienne"),
             start,
             end,
             usagePointId
@@ -60,7 +60,7 @@ class DataConnectService(
         usagePointId: String
     ): MeterReadingResponse? {
         return getMeterReading(
-            properties.consumptionLoadCurvePath,
+            meteringResource("courbe_de_charge_consommation"),
             start,
             end,
             usagePointId
@@ -73,7 +73,7 @@ class DataConnectService(
         usagePointId: String
     ): MeterReadingResponse? {
         return getMeterReading(
-            properties.productionLoadCurvePath,
+            meteringResource("courbe_de_charge_production"),
             start,
             end,
             usagePointId
@@ -87,7 +87,7 @@ class DataConnectService(
         usagePointId: String
     ): MeterReadingResponse? {
         return getMeterReading(
-            "${properties.meteringPath}/metering_data/index_consumption",
+            meteringResource("index_consumption"),
             start,
             end,
             usagePointId
@@ -100,7 +100,7 @@ class DataConnectService(
         usagePointId: String
     ): MeterReadingResponse? {
         return getMeterReading(
-            "${properties.meteringPath}/metering_data/index_production",
+            meteringResource("index_production"),
             start,
             end,
             usagePointId
@@ -177,14 +177,24 @@ class DataConnectService(
             builder.path(path).addMeteringParams(start, end, usagePointId).build()
         }
 
+    /**
+     * Sub resource of the Enedis API "Mesures" v2 (mesure_synchrone_auto/v2).
+     */
+    private fun meteringResource(resource: String): String =
+        "${properties.meteringPath.trimEnd('/')}/$resource"
+
+    /**
+     * Query parameters of the Enedis API "Mesures" v2: the data of dateDebut are returned, the data stop the day
+     * before dateFin.
+     */
     private fun UriBuilder.addMeteringParams(
         start: LocalDate,
         end: LocalDate,
         usagePointId: String
     ): UriBuilder =
-        queryParam("start", start)
-            .queryParam("end", end)
-            .queryParam("usage_point_id", usagePointId)
+        queryParam("pointId", usagePointId)
+            .queryParam("dateDebut", start)
+            .queryParam("dateFin", end)
 
     private fun <T : Any> getJson(
         responseType: Class<T>,
