@@ -2,6 +2,7 @@ package com.devmind.energy.service
 
 import com.devmind.energy.service.dto.ApiException
 import com.devmind.energy.service.dto.ContractSummaryResponse
+import com.devmind.energy.service.dto.MesureV2Response
 import com.devmind.energy.service.dto.MeterReadingResponse
 import com.devmind.energy.EnergyProperties
 import com.devmind.energy.service.dto.SubscribedServicesRequest
@@ -173,9 +174,9 @@ class DataConnectService(
         end: LocalDate,
         usagePointId: String
     ): MeterReadingResponse? =
-        getJson(MeterReadingResponse::class.java) { builder ->
+        getJson(MesureV2Response::class.java) { builder ->
             builder.path(path).addMeteringParams(start, end, usagePointId).build()
-        }
+        }?.toMeterReadingResponse()
 
     /**
      * Sub resource of the Enedis API "Mesures" v2 (mesure_synchrone_auto/v2).
